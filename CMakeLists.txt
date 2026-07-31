@@ -1,24 +1,26 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(miniquic C)
+project(udpt LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 
-include_directories(include)
-
-add_library(miniquic
+add_library(udpt
     src/packet.c
-    src/connection.c
-    src/stream.c
 )
 
-add_executable(client
-    client/main.c
+target_include_directories(udpt
+    PUBLIC
+        ${PROJECT_SOURCE_DIR}/include
 )
 
-add_executable(server
-    server/main.c
-)
+add_executable(client client/main.c)
+add_executable(server server/main.c)
 
-target_link_libraries(client miniquic)
-target_link_libraries(server miniquic)
+target_link_libraries(client PRIVATE udpt)
+target_link_libraries(server PRIVATE udpt)
+
+if(WIN32)
+    target_link_libraries(client PRIVATE ws2_32)
+    target_link_libraries(server PRIVATE ws2_32)
+endif()
